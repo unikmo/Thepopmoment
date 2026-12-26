@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const el = (value='')=>({value,hidden:false,disabled:false,checked:false,dataset:{},textContent:'',handlers:{},addEventListener(event,fn){this.handlers[event]=fn;}});
+const ids=Object.fromEntries(['moment-enquiry','moment-package','moment-daypart','moment-rush','moment-creative','moment-total','daypart-label','vip-daypart','moment-company','moment-email','moment-occasion','moment-status','creative-file','creative-result'].map(k=>[k,el()]));
+const btn=el();btn.disabled=true;
+ids['moment-enquiry'].querySelector=()=>btn;
+const links=[el(),el()];links[0].dataset.package='spotlight';links[1].dataset.package='vip';
+Object.assign(ids['moment-package'],{value:'spotlight'});
+Object.assign(ids['moment-daypart'],{value:'daytime'});
+Object.assign(ids['moment-creative'],{value:'0',options:[el(),el(),el()]});
+const fakeWindow={location:{href:''}};
+class FakeImage {set src(value){this.naturalWidth=1080;this.naturalHeight=1920;this.onload();}}
+const doc={getElementById:id=>ids[id],querySelectorAll:()=>links,createElement:()=>({set src(value){this.videoWidth=1080;this.videoHeight=1920;this.duration=15;this.onloadedmetadata();}})};
+vm.runInNewContext(fs.readFileSync(new URL('../public/moment-enquiry.js',import.meta.url),'utf8'),{document:doc,window:fakeWindow,Image:FakeImage,URL:{createObjectURL:()=> 'blob:mock',revokeObjectURL:()=>{}},setTimeout,clearTimeout});
+assert.equal(btn.disabled,false);assert.equal(ids['moment-total'].textContent,'$778');
+links[1].handlers.click();assert.equal(ids['moment-total'].textContent,'$1,890');assert.equal(ids['moment-daypart'].disabled,true);
+ids['moment-rush'].checked=true;ids['moment-rush'].handlers.change();ids['moment-creative'].value='2';ids['moment-creative'].handlers.change();assert.equal(ids['moment-total'].textContent,'$2,730');
+links[0].handlers.click();assert.equal(ids['moment-total'].textContent,'$1,323');assert.equal(ids['moment-creative'].value,'1');assert.equal(ids['moment-creative'].options[2].disabled,true);
+ids['moment-daypart'].value='nighttime';ids['moment-company'].value='Demo';ids['moment-email'].value='demo@example.com';ids['moment-occasion'].value='Launch';
+ids['moment-enquiry'].handlers.submit({preventDefault(){}});
+const enquiry=new globalThis.URL(fakeWindow.location.href);assert.equal(enquiry.protocol,'mailto:');assert.equal(enquiry.pathname,'hello@thepopmoment.com');assert.match(enquiry.searchParams.get('body'),/Nighttime|nighttime/);assert.match(enquiry.searchParams.get('body'),/\$1,323/);
+ids['creative-file'].files=[{name:'wrong.txt',type:'text/plain',size:1024}];ids['creative-file'].handlers.change();assert.match(ids['creative-result'].textContent,/Please select/);
+ids['creative-file'].files=[{name:'creative.mp4',type:'video/mp4',size:51*1024*1024}];ids['creative-file'].handlers.change();assert.match(ids['creative-result'].textContent,/exceeds/);
+ids['creative-file'].files=[{name:'test.png',type:'image/png',size:1024}];ids['creative-file'].handlers.change();assert.match(ids['creative-result'].textContent,/1080 × 1920/);
+ids['creative-file'].files=[{name:'test.mp4',type:'video/mp4',size:1024}];ids['creative-file'].handlers.change();assert.match(ids['creative-result'].textContent,/15 seconds/);
+console.log('PASS deterministic quote UI logic, email payload, option guards and preliminary file checks (simulated DOM/media metadata)');

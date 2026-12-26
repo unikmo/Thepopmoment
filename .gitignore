@@ -10,3 +10,5 @@ out
 
 # Generated public release
 /deploy/public-worker.mjs
+
+/deploy/hosteurope-public/
