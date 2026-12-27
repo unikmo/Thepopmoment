@@ -8,22 +8,33 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: popmoment
+          POSTGRES_PASSWORD: popmoment
+          POSTGRES_DB: thepopmoment_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U popmoment -d thepopmoment_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
-      - run: node --experimental-strip-types deploy/build-public-worker.mjs && node deploy/test-public-worker.mjs
-      - run: npm run typecheck
       - run: npm run lint
-      - run: npm run build
+      - run: npm test
         env:
-          NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      - run: npm run test:nonpayment
-        env:
-          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
-          FULFILLMENT_CALLBACK_SECRET: nonpayment-smoke-secret
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+          DATABASE_URL: postgres://popmoment:popmoment@127.0.0.1:5432/thepopmoment_test
+          ADMIN_DASHBOARD_PASSWORD: test-admin-password
+          ADMIN_SESSION_SECRET: test-session-secret-value
+          COOKIE_SECURE: "false"
+          NODE_ENV: test
