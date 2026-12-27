@@ -1,32 +1,21 @@
 {
-  "name": "the-anti-balcony",
-  "version": "0.1.0",
+  "name": "the-pop-moment",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test:contracts": "node --experimental-strip-types scripts/nonpayment-contracts.mjs",
-    "test:smoke": "node scripts/nonpayment-smoke.mjs",
-    "test:e2e": "playwright test",
-    "test:nonpayment": "npm run test:contracts && npm run test:smoke"
+    "start": "node src/server.mjs",
+    "dev": "node src/server.mjs",
+    "db:migrate": "node src/migrate.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "lint": "node --check src/server.mjs && node --check src/config.mjs && node --check src/db.mjs && node --check src/ffmpeg.mjs && node --check src/mail.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4",
-    "next": "^16.0.0",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "stripe": "^18.0.0"
-  },
-  "devDependencies": {
-    "@playwright/test": "^1.55.0",
-    "@types/node": "^22.0.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "eslint": "^9.0.0",
-    "eslint-config-next": "^16.0.0",
-    "typescript": "^5.8.0"
+    "busboy": "^1.6.0",
+    "nodemailer": "^11.4.0",
+    "pg": "^8.16.3"
   }
 }
