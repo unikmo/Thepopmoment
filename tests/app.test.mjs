@@ -22,6 +22,9 @@ process.env.ADMIN_SESSION_SECRET = "test-session-secret-value";
 process.env.COOKIE_SECURE = "false";
 process.env.NODE_ENV = "test";
 process.env.FFMPEG_PATH = "/usr/bin/ffmpeg";
+process.env.SMTP_HOST = "";
+process.env.SMTP_USER = "";
+process.env.SMTP_PASS = "";
 
 function pngBytes() {
   return Buffer.from("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082", "hex");
